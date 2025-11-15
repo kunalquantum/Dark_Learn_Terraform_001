@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Terraform CLI Simulator</title>
+  <style>
+    :root {
+  /* Primitive Color Tokens */
+  --color-white: rgba(255, 255, 255, 1);
+  --color-black: rgba(0, 0, 0, 1);
+  --color-cream-50: rgba(252, 252, 249, 1);
+  --color-cream-100: rgba(255, 255, 253, 1);
+  --color-gray-200: rgba(245, 245, 245, 1);
+  --color-gray-300: rgba(167, 169, 169, 1);
+  --color-gray-400: rgba(119, 124, 124, 1);
+  --color-slate-500: rgba(98, 108, 113, 1);
+  --color-brown-600: rgba(94, 82, 64, 1);
+  --color-charcoal-700: rgba(31, 33, 33, 1);
+  --color-charcoal-800: rgba(38, 40, 40, 1);
+  --color-slate-900: rgba(19, 52, 59, 1);
+  --color-teal-300: rgba(50, 184, 198, 1);
+  --color-teal-400: rgba(45, 166, 178, 1);
+  --color-teal-500: rgba(33, 128, 141, 1);
+  --color-teal-600: rgba(29, 116, 128, 1);
+  --color-teal-700: rgba(26, 104, 115, 1);
+  --color-teal-800: rgba(41, 150, 161, 1);
+  --color-red-400: rgba(255, 84, 89, 1);
+  --color-red-500: rgba(192, 21, 47, 1);
+  --color-orange-400: rgba(230, 129, 97, 1);
+  --color-orange-500: rgba(168, 75, 47, 1);
+
+  /* RGB versions for opacity control */
+  --color-brown-600-rgb: 94, 82, 64;
+  --color-teal-500-rgb: 33, 128, 141;
+  --color-slate-900-rgb: 19, 52, 59;
+  --color-slate-500-rgb: 98, 108, 113;
+  --color-red-500-rgb: 192, 21, 47;
+  --color-red-400-rgb: 255, 84, 89;
+  --color-orange-500-rgb: 168, 75, 47;
+  --color-orange-400-rgb: 230, 129, 97;
+
+  /* Background color tokens (Light Mode) */
+  --color-bg-1: rgba(59, 130, 246, 0.08);
+  --color-bg-2: rgba(245, 158, 11, 0.08);
+  --color-bg-3: rgba(34, 197, 94, 0.08);
+  --color-bg-4: rgba(239, 68, 68, 0.08);
+  --color-bg-5: rgba(147, 51, 234, 0.08);
+  --color-bg-6: rgba(249, 115, 22, 0.08);
+  --color-bg-7: rgba(236, 72, 153, 0.08);
+  --color-bg-8: rgba(6, 182, 212, 0.08);
+
+  /* Semantic Color Tokens (Light Mode) */
+  --color-background: var(--color-cream-50);
+  --color-surface: var(--color-cream-100);
+  --color-text: var(--color-slate-900);
+  --color-text-secondary: var(--color-slate-500);
+  --color-primary: var(--color-teal-500);
+  --color-primary-hover: var(--color-teal-600);
+  --color-primary-active: var(--color-teal-700);
+  --color-secondary: rgba(var(--color-brown-600-rgb), 0.12);
+  --color-secondary-hover: rgba(var(--color-brown-600-rgb), 0.2);
+  --color-secondary-active: rgba(var(--color-brown-600-rgb), 0.25);
+  --color-border: rgba(var(--color-brown-600-rgb), 0.2);
+  --color-btn-primary-text: var(--color-cream-50);
+  --color-card-border: rgba(var(--color-brown-600-rgb), 0.12);
+  --color-card-border-inner: rgba(var(--color-brown-600-rgb), 0.12);
+  --color-error: var(--color-red-500);
+  --color-success: var(--color-teal-500);
+  --color-warning: var(--color-orange-500);
+  --color-info: var(--color-slate-500);
+  --color-focus-ring: rgba(var(--color-teal-500-rgb), 0.4);
+  --color-select-caret: rgba(var(--color-slate-900-rgb), 0.8);
+
+  --focus-ring: 0 0 0 3px var(--color-focus-ring);
+  --focus-outline: 2px solid var(--color-primary);
+
+  /* Typography */
+  --font-family-base: "FKGroteskNeue", "Geist", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-family-mono: "Berkeley Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --font-size-xs: 11px;
+  --font-size-sm: 12px;
+  --font-size-base: 14px;
+  --font-size-md: 14px;
+  --font-size-lg: 16px;
+  --font-size-xl: 18px;
+  --font-size-2xl: 20px;
+  --font-size-3xl: 24px;
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 550;
+  --font-weight-bold: 600;
+  --line-height-normal: 1.5;
+
+  /* Spacing */
+  --space-4: 4px;
+  --space-8: 8px;
+  --space-12: 12px;
+  --space-16: 16px;
+  --space-20: 20px;
+  --space-24: 24px;
+  --space-32: 32px;
+
+  /* Border Radius */
+  --radius-sm: 6px;
+  --radius-base: 8px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: var(--font-family-base);
+  background-color: var(--color-background);
+  color: var(--color-text);
+  overflow: hidden;
+  height: 100vh;
+}
+
+.header {
+  background-color: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+  padding: var(--space-16) var(--space-24);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.header h1 {
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-primary);
+}
+
+.status-badges {
+  display: flex;
+  gap: var(--space-12);
+  align-items: center;
+}
+
+.badge {
+  padding: var(--space-4) var(--space-12);
+  border-radius: var(--radius-base);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  background-color: var(--color-bg-3);
+  color: var(--color-text-secondary);
+}
+
+.badge.active {
+  background-color: var(--color-success);
+  color: white;
+}
+
+.reset-btn {
+  padding: var(--space-8) var(--space-16);
+  background-color: var(--color-primary);
+  color: white;
+  border: none;
+  border-radius: var(--radius-base);
+  cursor: pointer;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  transition: background-color 0.2s;
+}
+
+.reset-btn:hover {
+  background-color: var(--color-primary-hover);
+}
+
+.main-container {
+  display: flex;
+  height: calc(100vh - 70px);
+}
+
+.terminal-section {
+  width: 40%;
+  background-color: #0a0a0a;
+  display: flex;
+  flex-direction: column;
+  border-right: 2px solid var(--color-border);
+}
+
+.terminal-header {
+  background-color: #1a1a1a;
+  padding: var(--space-8) var(--space-16);
+  border-bottom: 1px solid #333;
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+.terminal-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background-color: #ff5f56;
+}
+
+.terminal-dot:nth-child(2) {
+  background-color: #ffbd2e;
+}
+
+.terminal-dot:nth-child(3) {
+  background-color: #27c93f;
+}
+
+.terminal-title {
+  color: #888;
+  font-size: var(--font-size-sm);
+  margin-left: var(--space-12);
+}
+
+.terminal-output {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--space-16);
+  font-family: var(--font-family-mono);
+  font-size: var(--font-size-sm);
+  line-height: 1.6;
+  color: #00ff00;
+}
+
+.terminal-line {
+  margin-bottom: var(--space-8);
+}
+
+.prompt {
+  color: #00ffff;
+  font-weight: var(--font-weight-bold);
+}
+
+.command {
+  color: #ffffff;
+}
+
+.output {
+  color: #00ff00;
+  white-space: pre-wrap;
+}
+
+.error {
+  color: #ff6b6b;
+}
+
+.warning {
+  color: #ffa500;
+}
+
+.success {
+  color: #00ff00;
+}
+
+.terminal-input-container {
+  background-color: #0a0a0a;
+  padding: var(--space-12) var(--space-16);
+  border-top: 1px solid #333;
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+.terminal-input-container .prompt {
+  flex-shrink: 0;
+}
+
+.terminal-input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: #ffffff;
+  font-family: var(--font-family-mono);
+  font-size: var(--font-size-sm);
+}
+
+.canvas-section {
+  width: 60%;
+  background-color: #f5f5f5;
+  position: relative;
+  overflow: hidden;
+}
+
+.canvas-title {
+  position: absolute;
+  top: var(--space-16);
+  left: var(--space-24);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text);
+  background-color: rgba(255, 255, 255, 0.9);
+  padding: var(--space-8) var(--space-16);
+  border-radius: var(--radius-base);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.canvas {
+  width: 100%;
+  height: 100%;
+}
+
+.resource {
+  position: absolute;
+  padding: var(--space-16);
+  border-radius: var(--radius-lg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.2s;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  border: 2px solid rgba(0, 0, 0, 0.1);
+}
+
+.resource:hover {
+  transform: scale(1.05);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+}
+
+.resource-icon {
+  font-size: 32px;
+  margin-bottom: var(--space-8);
+}
+
+.resource-name {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  color: rgba(0, 0, 0, 0.8);
+  text-align: center;
+  margin-bottom: var(--space-4);
+}
+
+.resource-type {
+  font-size: var(--font-size-xs);
+  color: rgba(0, 0, 0, 0.6);
+  text-align: center;
+}
+
+.vpc {
+  width: 500px;
+  height: 400px;
+  background-color: #4A90E2;
+  opacity: 0.3;
+}
+
+.subnet {
+  width: 380px;
+  height: 280px;
+  background-color: #7ED321;
+  opacity: 0.4;
+}
+
+.ec2 {
+  width: 140px;
+  height: 100px;
+  background-color: #F5A623;
+}
+
+.s3 {
+  width: 140px;
+  height: 100px;
+  background-color: #BD10E0;
+}
+
+.igw {
+  width: 140px;
+  height: 100px;
+  background-color: #50E3C2;
+}
+
+.connection-line {
+  position: absolute;
+  background-color: rgba(0, 0, 0, 0.3);
+  height: 2px;
+  transform-origin: left center;
+  pointer-events: none;
+}
+
+.tooltip {
+  position: absolute;
+  background-color: rgba(0, 0, 0, 0.9);
+  color: white;
+  padding: var(--space-12);
+  border-radius: var(--radius-base);
+  font-size: var(--font-size-sm);
+  pointer-events: none;
+  z-index: 1000;
+  display: none;
+  max-width: 300px;
+}
+
+.tooltip.visible {
+  display: block;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes fadeOut {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+}
+
+.building {
+  animation: fadeIn 0.5s ease-out forwards;
+}
+
+.destroying {
+  animation: fadeOut 0.5s ease-out forwards;
+}
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>🔧 Terraform CLI Simulator</h1>
+    <div class="status-badges">
+      <div class="badge" id="init-badge">Initialized</div>
+      <div class="badge" id="apply-badge">Applied</div>
+      <button class="reset-btn" onclick="resetSimulator()">Reset</button>
+    </div>
+  </div>
+
+  <div class="main-container">
+    <div class="terminal-section">
+      <div class="terminal-header">
+        <div class="terminal-dot"></div>
+        <div class="terminal-dot"></div>
+        <div class="terminal-dot"></div>
+        <span class="terminal-title">terraform@simulator:~</span>
+      </div>
+      <div class="terminal-output" id="terminal-output">
+        <div class="terminal-line">
+          <span class="output">Welcome to Terraform CLI Simulator!</span>
+        </div>
+        <div class="terminal-line">
+          <span class="output">Type 'help' to see available commands.</span>
+        </div>
+        <div class="terminal-line"></div>
+      </div>
+      <div class="terminal-input-container">
+        <span class="prompt">terraform@simulator:~$</span>
+        <input type="text" class="terminal-input" id="terminal-input" autocomplete="off" autofocus>
+      </div>
+    </div>
+
+    <div class="canvas-section">
+      <div class="canvas-title">Infrastructure Diagram</div>
+      <div class="canvas" id="canvas"></div>
+      <div class="tooltip" id="tooltip"></div>
+    </div>
+  </div>
+
+  <script>
+    // Application state
+    const state = {
+      initialized: false,
+      applied: false,
+      waitingForConfirmation: null,
+      commandHistory: [],
+      resources: [
+        {
+          type: 'aws_internet_gateway',
+          name: 'igw',
+          displayName: 'Internet Gateway',
+          icon: '🌍',
+          color: '#50E3C2',
+          className: 'igw',
+          position: { x: 340, y: 80 },
+          visible: false,
+          details: 'aws_internet_gateway.igw\nVPC: aws_vpc.main.id\nTags: {Name: "main-gateway"}'
+        },
+        {
+          type: 'aws_vpc',
+          name: 'main',
+          displayName: 'VPC (10.0.0.0/16)',
+          icon: '🌐',
+          color: '#4A90E2',
+          className: 'vpc',
+          position: { x: 190, y: 220 },
+          visible: false,
+          details: 'aws_vpc.main\nCIDR Block: 10.0.0.0/16\nTags: {Name: "terraform-vpc"}'
+        },
+        {
+          type: 'aws_subnet',
+          name: 'public',
+          displayName: 'Public Subnet',
+          icon: '📦',
+          color: '#7ED321',
+          className: 'subnet',
+          position: { x: 250, y: 280 },
+          visible: false,
+          details: 'aws_subnet.public\nCIDR Block: 10.0.1.0/24\nAvailability Zone: us-west-2a\nTags: {Name: "public-subnet"}'
+        },
+        {
+          type: 'aws_instance',
+          name: 'web',
+          displayName: 'Web Server (t2.micro)',
+          icon: '🖥️',
+          color: '#F5A623',
+          className: 'ec2',
+          position: { x: 340, y: 420 },
+          visible: false,
+          details: 'aws_instance.web\nAMI: ami-0c55b159cbfafe1f0\nInstance Type: t2.micro\nSubnet: aws_subnet.public.id\nTags: {Name: "web-server"}'
+        },
+        {
+          type: 'aws_s3_bucket',
+          name: 'storage',
+          displayName: 'S3 Bucket',
+          icon: '🗄️',
+          color: '#BD10E0',
+          className: 's3',
+          position: { x: 760, y: 300 },
+          visible: false,
+          details: 'aws_s3_bucket.storage\nBucket: terraform-demo-bucket\nTags: {Name: "storage-bucket"}'
+        }
+      ]
+    };
+
+    const terraformConfig = `# main.tf
+
+provider "aws" {
+  region = "us-west-2"
+}
+
+resource "aws_vpc" "main" {
+  cidr_block = "10.0.0.0/16"
+  tags = {
+    Name = "terraform-vpc"
+  }
+}
+
+resource "aws_subnet" "public" {
+  vpc_id = aws_vpc.main.id
+  cidr_block = "10.0.1.0/24"
+  availability_zone = "us-west-2a"
+  tags = {
+    Name = "public-subnet"
+  }
+}
+
+resource "aws_instance" "web" {
+  ami = "ami-0c55b159cbfafe1f0"
+  instance_type = "t2.micro"
+  subnet_id = aws_subnet.public.id
+  tags = {
+    Name = "web-server"
+  }
+}
+
+resource "aws_s3_bucket" "storage" {
+  bucket = "terraform-demo-bucket"
+  tags = {
+    Name = "storage-bucket"
+  }
+}
+
+resource "aws_internet_gateway" "igw" {
+  vpc_id = aws_vpc.main.id
+  tags = {
+    Name = "main-gateway"
+  }
+}`;
+
+    // Terminal functions
+    const terminalOutput = document.getElementById('terminal-output');
+    const terminalInput = document.getElementById('terminal-input');
+    const canvas = document.getElementById('canvas');
+    const tooltip = document.getElementById('tooltip');
+
+    function addTerminalLine(content, className = 'output') {
+      const line = document.createElement('div');
+      line.className = 'terminal-line';
+      
+      if (className === 'command') {
+        line.innerHTML = `<span class="prompt">terraform@simulator:~$</span> <span class="command">${content}</span>`;
+      } else {
+        const span = document.createElement('span');
+        span.className = className;
+        span.textContent = content;
+        line.appendChild(span);
+      }
+      
+      terminalOutput.appendChild(line);
+      terminalOutput.scrollTop = terminalOutput.scrollHeight;
+    }
+
+    function clearTerminal() {
+      terminalOutput.innerHTML = '';
+    }
+
+    function updateBadges() {
+      const initBadge = document.getElementById('init-badge');
+      const applyBadge = document.getElementById('apply-badge');
+      
+      if (state.initialized) {
+        initBadge.classList.add('active');
+      } else {
+        initBadge.classList.remove('active');
+      }
+      
+      if (state.applied) {
+        applyBadge.classList.add('active');
+      } else {
+        applyBadge.classList.remove('active');
+      }
+    }
+
+    // Command handlers
+    async function handleInit() {
+      addTerminalLine('');
+      addTerminalLine('Initializing the backend...');
+      await sleep(500);
+      addTerminalLine('');
+      addTerminalLine('Initializing provider plugins...');
+      addTerminalLine('- Finding latest version of hashicorp/aws...');
+      await sleep(300);
+      addTerminalLine('- Installing hashicorp/aws v5.23.1...');
+      await sleep(500);
+      addTerminalLine('- Installed hashicorp/aws v5.23.1', 'success');
+      addTerminalLine('');
+      addTerminalLine('Terraform has been successfully initialized!', 'success');
+      addTerminalLine('');
+      
+      state.initialized = true;
+      updateBadges();
+    }
+
+    async function handlePlan() {
+      if (!state.initialized) {
+        addTerminalLine('Error: Terraform not initialized. Run "terraform init" first.', 'error');
+        return;
+      }
+      
+      addTerminalLine('');
+      addTerminalLine('Terraform will perform the following actions:');
+      addTerminalLine('');
+      
+      state.resources.forEach(resource => {
+        addTerminalLine(`  # ${resource.type}.${resource.name} will be created`);
+        addTerminalLine(`  + resource "${resource.type}" "${resource.name}" {`);
+        addTerminalLine('    }');
+        addTerminalLine('');
+      });
+      
+      addTerminalLine('Plan: 5 to add, 0 to change, 0 to destroy.', 'success');
+      addTerminalLine('');
+    }
+
+    async function handleApply() {
+      if (!state.initialized) {
+        addTerminalLine('Error: Terraform not initialized. Run "terraform init" first.', 'error');
+        return;
+      }
+      
+      addTerminalLine('');
+      addTerminalLine('Terraform will perform the following actions:');
+      addTerminalLine('');
+      addTerminalLine('Plan: 5 to add, 0 to change, 0 to destroy.');
+      addTerminalLine('');
+      addTerminalLine('Do you want to perform these actions?', 'warning');
+      addTerminalLine('  Terraform will perform the actions described above.');
+      addTerminalLine('  Only \'yes\' will be accepted to approve.', 'warning');
+      addTerminalLine('');
+      addTerminalLine('  Enter a value: ', 'warning');
+      
+      state.waitingForConfirmation = 'apply';
+    }
+
+    async function executeApply() {
+      addTerminalLine('');
+      
+      for (let i = 0; i < state.resources.length; i++) {
+        const resource = state.resources[i];
+        addTerminalLine(`${resource.type}.${resource.name}: Creating...`);
+        await sleep(500);
+        resource.visible = true;
+        renderResource(resource, 'building');
+        await sleep(300);
+        addTerminalLine(`${resource.type}.${resource.name}: Creation complete [id=${resource.name}-${Date.now()}]`, 'success');
+      }
+      
+      addTerminalLine('');
+      addTerminalLine('Apply complete! Resources: 5 added, 0 changed, 0 destroyed.', 'success');
+      addTerminalLine('');
+      
+      state.applied = true;
+      updateBadges();
+      drawConnections();
+    }
+
+    async function handleDestroy() {
+      if (!state.applied) {
+        addTerminalLine('Error: No infrastructure to destroy.', 'error');
+        return;
+      }
+      
+      addTerminalLine('');
+      addTerminalLine('Terraform will perform the following actions:');
+      addTerminalLine('');
+      addTerminalLine('Plan: 0 to add, 0 to change, 5 to destroy.');
+      addTerminalLine('');
+      addTerminalLine('Do you really want to destroy all resources?', 'warning');
+      addTerminalLine('  Terraform will destroy all your managed infrastructure.');
+      addTerminalLine('  Only \'yes\' will be accepted to confirm.', 'warning');
+      addTerminalLine('');
+      addTerminalLine('  Enter a value: ', 'warning');
+      
+      state.waitingForConfirmation = 'destroy';
+    }
+
+    async function executeDestroy() {
+      addTerminalLine('');
+      
+      // Clear connections
+      const existingConnections = canvas.querySelectorAll('.connection-line');
+      existingConnections.forEach(line => line.remove());
+      
+      for (let i = state.resources.length - 1; i >= 0; i--) {
+        const resource = state.resources[i];
+        addTerminalLine(`${resource.type}.${resource.name}: Destroying...`);
+        
+        const element = document.getElementById(`resource-${i}`);
+        if (element) {
+          element.classList.remove('building');
+          element.classList.add('destroying');
+        }
+        
+        await sleep(500);
+        resource.visible = false;
+        
+        if (element) {
+          element.remove();
+        }
+        
+        addTerminalLine(`${resource.type}.${resource.name}: Destruction complete`, 'success');
+      }
+      
+      addTerminalLine('');
+      addTerminalLine('Destroy complete! Resources: 5 destroyed.', 'success');
+      addTerminalLine('');
+      
+      state.applied = false;
+      updateBadges();
+    }
+
+    function handleShow() {
+      if (!state.applied) {
+        addTerminalLine('No state found. Run "terraform apply" first.', 'error');
+        return;
+      }
+      
+      addTerminalLine('');
+      addTerminalLine('# terraform.tfstate');
+      addTerminalLine('{');
+      addTerminalLine('  "version": 4,');
+      addTerminalLine('  "terraform_version": "1.6.0",');
+      addTerminalLine('  "resources": [');
+      
+      state.resources.forEach((resource, index) => {
+        if (resource.visible) {
+          addTerminalLine('    {');
+          addTerminalLine(`      "type": "${resource.type}",`);
+          addTerminalLine(`      "name": "${resource.name}",`);
+          addTerminalLine(`      "provider": "provider[\\\\\"\\\\\\\\\\\\\"\\\\\\\\\\\\\\\\\\\\"\\\\\\\\"\\\\\"]hashicorp/aws\\\\\\\\\"\\\\\\\\\\\\\\\\\\\\\"\\\\\"]",`);
+          addTerminalLine('      "instances": [');
+          addTerminalLine('        {');
+          addTerminalLine('          "attributes": {');
+          addTerminalLine(`            "id": "${resource.name}-${Date.now()}",`);
+          addTerminalLine(`            "tags": {"Name": "${resource.displayName}"}`);
+          addTerminalLine('          }');
+          addTerminalLine('        }');
+          addTerminalLine('      ]');
+          addTerminalLine(`    }${index < state.resources.length - 1 ? ',' : ''}`);
+        }
+      });
+      
+      addTerminalLine('  ]');
+      addTerminalLine('}');
+      addTerminalLine('');
+    }
+
+    function handleHelp() {
+      addTerminalLine('');
+      addTerminalLine('Available commands:', 'success');
+      addTerminalLine('  terraform init      - Initialize Terraform workspace');
+      addTerminalLine('  terraform plan      - Show execution plan');
+      addTerminalLine('  terraform apply     - Build infrastructure');
+      addTerminalLine('  terraform destroy   - Destroy infrastructure');
+      addTerminalLine('  terraform show      - Display current state');
+      addTerminalLine('  cat main.tf         - Show Terraform configuration');
+      addTerminalLine('  clear               - Clear terminal');
+      addTerminalLine('  help                - Show this help message');
+      addTerminalLine('');
+    }
+
+    function handleCatMainTf() {
+      addTerminalLine('');
+      terraformConfig.split('\n').forEach(line => {
+        addTerminalLine(line);
+      });
+      addTerminalLine('');
+    }
+
+    // Process command
+    async function processCommand(cmd) {
+      const command = cmd.trim().toLowerCase();
+      
+      // Handle confirmation prompts
+      if (state.waitingForConfirmation) {
+        if (command === 'yes') {
+          if (state.waitingForConfirmation === 'apply') {
+            await executeApply();
+          } else if (state.waitingForConfirmation === 'destroy') {
+            await executeDestroy();
+          }
+          state.waitingForConfirmation = null;
+        } else {
+          addTerminalLine('Apply cancelled.', 'warning');
+          addTerminalLine('');
+          state.waitingForConfirmation = null;
+        }
+        return;
+      }
+      
+      addTerminalLine(cmd, 'command');
+      state.commandHistory.push(cmd);
+      
+      if (command === 'terraform init') {
+        await handleInit();
+      } else if (command === 'terraform plan') {
+        await handlePlan();
+      } else if (command === 'terraform apply') {
+        await handleApply();
+      } else if (command === 'terraform destroy') {
+        await handleDestroy();
+      } else if (command === 'terraform show') {
+        handleShow();
+      } else if (command === 'cat main.tf') {
+        handleCatMainTf();
+      } else if (command === 'clear') {
+        clearTerminal();
+      } else if (command === 'help') {
+        handleHelp();
+      } else if (command === '') {
+        // Just add empty line
+      } else {
+        addTerminalLine(`Command not found: ${cmd}`, 'error');
+        addTerminalLine('Type "help" for available commands.');
+        addTerminalLine('');
+      }
+    }
+
+    // Canvas rendering
+    function renderResource(resource, animationClass = '') {
+      const existing = document.getElementById(`resource-${state.resources.indexOf(resource)}`);
+      if (existing) {
+        existing.remove();
+      }
+      
+      if (!resource.visible) return;
+      
+      const div = document.createElement('div');
+      div.id = `resource-${state.resources.indexOf(resource)}`;
+      div.className = `resource ${resource.className} ${animationClass}`;
+      div.style.left = `${resource.position.x}px`;
+      div.style.top = `${resource.position.y}px`;
+      
+      div.innerHTML = `
+        <div class="resource-icon">${resource.icon}</div>
+        <div class="resource-name">${resource.displayName}</div>
+        <div class="resource-type">${resource.type}</div>
+      `;
+      
+      div.addEventListener('mouseenter', (e) => {
+        tooltip.textContent = resource.details;
+        tooltip.classList.add('visible');
+        tooltip.style.left = `${e.pageX + 10}px`;
+        tooltip.style.top = `${e.pageY + 10}px`;
+      });
+      
+      div.addEventListener('mousemove', (e) => {
+        tooltip.style.left = `${e.pageX + 10}px`;
+        tooltip.style.top = `${e.pageY + 10}px`;
+      });
+      
+      div.addEventListener('mouseleave', () => {
+        tooltip.classList.remove('visible');
+      });
+      
+      canvas.appendChild(div);
+    }
+
+    function drawConnections() {
+      // Clear existing connections
+      const existingConnections = canvas.querySelectorAll('.connection-line');
+      existingConnections.forEach(line => line.remove());
+      
+      if (!state.applied) return;
+      
+      // Define connections: [fromIndex, toIndex]
+      const connections = [
+        [0, 1], // IGW to VPC
+        [1, 2], // VPC to Subnet
+        [2, 3]  // Subnet to EC2
+      ];
+      
+      connections.forEach(([fromIdx, toIdx]) => {
+        const from = state.resources[fromIdx];
+        const to = state.resources[toIdx];
+        
+        if (from.visible && to.visible) {
+          const fromEl = document.getElementById(`resource-${fromIdx}`);
+          const toEl = document.getElementById(`resource-${toIdx}`);
+          
+          if (fromEl && toEl) {
+            const fromRect = fromEl.getBoundingClientRect();
+            const toRect = toEl.getBoundingClientRect();
+            const canvasRect = canvas.getBoundingClientRect();
+            
+            const fromX = fromRect.left + fromRect.width / 2 - canvasRect.left;
+            const fromY = fromRect.top + fromRect.height / 2 - canvasRect.top;
+            const toX = toRect.left + toRect.width / 2 - canvasRect.left;
+            const toY = toRect.top + toRect.height / 2 - canvasRect.top;
+            
+            const length = Math.sqrt(Math.pow(toX - fromX, 2) + Math.pow(toY - fromY, 2));
+            const angle = Math.atan2(toY - fromY, toX - fromX) * 180 / Math.PI;
+            
+            const line = document.createElement('div');
+            line.className = 'connection-line';
+            line.style.width = `${length}px`;
+            line.style.left = `${fromX}px`;
+            line.style.top = `${fromY}px`;
+            line.style.transform = `rotate(${angle}deg)`;
+            
+            canvas.appendChild(line);
+          }
+        }
+      });
+    }
+
+    function resetSimulator() {
+      state.initialized = false;
+      state.applied = false;
+      state.waitingForConfirmation = null;
+      state.commandHistory = [];
+      state.resources.forEach(r => r.visible = false);
+      
+      updateBadges();
+      clearTerminal();
+      
+      addTerminalLine('Welcome to Terraform CLI Simulator!');
+      addTerminalLine('Type \'help\' to see available commands.');
+      addTerminalLine('');
+      
+      // Clear canvas
+      canvas.querySelectorAll('.resource, .connection-line').forEach(el => el.remove());
+    }
+
+    function sleep(ms) {
+      return new Promise(resolve => setTimeout(resolve, ms));
+    }
+
+    // Event listeners
+    terminalInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        const command = terminalInput.value;
+        terminalInput.value = '';
+        processCommand(command);
+      }
+    });
+
+    // Initialize
+    updateBadges();
+  </script>
+</body>
+</html>
